@@ -1,111 +1,52 @@
-
 <template>
-  <div class="page-container">
-    <el-container>
+<el-container class="Login">
+      <el-header></el-header>
       <el-main>
-        <!-- 表單響應式布局 -->
         <el-row justify="center">
-          <el-col
-            :xs="22"
-            :sm="16"
-            :md="10"
-            :lg="8"
-            :xl="6"
-          >
-            <!-- 登入卡片 -->
-            <el-card shadow="always" class="login-card">
-
-              <h2 class="login-title">企業員工管理系統</h2>
-              <p class="login-subtitle">歡迎登入，請輸入您的帳號資訊</p>
-
-              <el-form :model="LoginForm">
-                <!-- 用戶名 -->
-                <el-form-item prop="UserName">
-                  <el-input
-                    v-model="LoginForm.UserName"
-                    placeholder="請輸入用戶名"
-                    size="large"
-                    clearable
-                  />
+          <el-col :xs="24" :sm="16" :md="12" :lg="8" :xl="8">
+            <el-card style="height: 300px;">
+                <h1 class="MyH1">企業員工管理系統</h1>
+                <el-form :model="User">
+                  <el-form-item prop="UserName" >
+                  <el-input v-model="User.UserName" placeholder="請輸入用戶名"></el-input>
                 </el-form-item>
-
-                <!-- 用戶密碼 -->
-                <el-form-item prop="PassWord">
-                  <el-input
-                    v-model="LoginForm.PassWord"
-                    placeholder="請輸入用戶密碼"
-                    type="password"
-                    show-password
-                    size="large"
-                  />
+                 <el-form-item prop="PassWord" >
+                  <el-input v-model="User.PassWord" placeholder="請輸入用戶密碼" show-password></el-input>
                 </el-form-item>
-
-                <!-- 按鈕響應式布局 -->
-                <el-row :gutter="12">
+                <el-row :gutter="5" style="margin-top: 35px;">
                   <el-col :span="12">
-                    <el-button
-                      type="primary"
-                      size="large"
-                      style="width: 100%;"
-                    >
-                      登入
-                    </el-button>
+                    <el-button class="MyButton" type="primary" :loading="LoginButtonLoading">登入</el-button>
                   </el-col>
-
                   <el-col :span="12">
-                    <el-button
-                      size="large"
-                      style="width: 100%;"
-                    >
-                      註冊
-                    </el-button>
+                    <el-button class="MyButton" type="success">註冊</el-button>
                   </el-col>
                 </el-row>
-
-              </el-form>
+                </el-form>
             </el-card>
           </el-col>
-        </el-row>
+        </el-row>        
       </el-main>
     </el-container>
-  </div>
 </template>
-
 <script setup>
-import { reactive } from 'vue';
-
-const LoginForm = reactive({
-  UserName: '',
-  PassWord: ''
-});
+import { reactive, ref } from 'vue';
+// 用戶登入的表單       帳號       密碼
+const User=reactive({UserName:"",PassWord:""});
+// 登入按鈕加載
+const LoginButtonLoading=ref(false);
 </script>
-
 <style scoped>
-/* 頁面滿版背景 */
-.page-container {
-  width: 100%;
-  min-height: 100vh;
-  background-color: #E0F7FA;
+.Login{
+    background-color: #87CEEB;
+    width: 100%;
+    min-height: 100vh;
 }
-
-/* 登入卡片 */
-.login-card {
-  margin-top: 10vh;
-  border-radius: 12px;
+.MyH1{
+    text-align: center; 
+    margin-bottom:20px;
+    color: #025271;
 }
-
-/* 標題 */
-.login-title {
-  text-align: center;
-  margin: 5px 0 10px;
-  color: #303133;
-}
-
-/* 副標題 */
-.login-subtitle {
-  text-align: center;
-  color: #909399;
-  font-size: 14px;
-  margin-bottom: 25px;
+.MyButton{
+    width: 100%;
 }
 </style>
