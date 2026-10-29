@@ -1,0 +1,17 @@
+// 引入 Vue 的 createApp，用來建立 Vue 應用程式
+import { createApp } from 'vue'
+// 引入主要畫面
+import App from './App.vue'
+import router from './router/router.js'
+// 引入 Element Plus
+import ElementPlus from 'element-plus'
+// 引入 Element Plus 的 CSS 樣式
+import 'element-plus/dist/index.css'
+// 建立 Vue 應用程式
+const app = createApp(App)
+// 使用 Vue Router
+app.use(router)
+// 使用 Element Plus
+app.use(ElementPlus)
+// 將 Vue 應用程式掛載到 HTML 的 #app
+app.mount('#app')
