@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 import Login from "../Login.vue";
 import Register from "../Register.vue";
+import AdminHome from "../admin/adminHome.vue";
 const router=createRouter({
     history:createWebHistory(),
     routes:[
@@ -17,6 +18,10 @@ const router=createRouter({
             // 註冊畫面
             path:"/register",
             component:Register
+        },{
+            // 管理員登入頁
+            path:"/AdminHome",
+            component:AdminHome,
         }
     ],
 });

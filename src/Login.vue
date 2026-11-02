@@ -137,7 +137,10 @@ const LoginSubmit = () => {
       }else if(res.data.message==="權限錯誤"){
         ElMessage.error(res.data.message);
       }else if(res.data.message==="登入成功,歡迎"){
-        ElMessage.success(res.data.message);
+        if(res.data.perm=="管理員"){
+          ElMessage.success(res.data.message);
+          router.push("/AdminHome");
+        }
       }
       LoginButtonLoading.value=false;
     } else {
