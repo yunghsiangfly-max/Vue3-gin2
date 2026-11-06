@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import Login from "../Login.vue";
 import Register from "../Register.vue";
 import AdminHome from "../admin/adminHome.vue";
+import Employee from "../admin/employee.vue";
 const router=createRouter({
     history:createWebHistory(),
     routes:[
@@ -22,6 +23,12 @@ const router=createRouter({
             // 管理員登入頁
             path:"/AdminHome",
             component:AdminHome,
+            children:[
+                {
+                    path:"employee",
+                    component:Employee
+                }
+            ]
         }
     ],
 });

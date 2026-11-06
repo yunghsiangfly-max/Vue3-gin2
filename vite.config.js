@@ -11,6 +11,10 @@ export default defineConfig({
       '/EMSUser': {
         target: 'http://localhost:8080',
         changeOrigin: true,
+      },
+      '/EMSEmployee': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
       }
     }
   }
