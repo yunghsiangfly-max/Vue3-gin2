@@ -62,17 +62,20 @@
 
 <script setup>
 import { RouterView, useRouter } from 'vue-router'
-import { ArrowDown, User } from '@element-plus/icons-vue'
 import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
+import axios from 'axios';
 // 登出確認彈窗
 const SignoutDialog=ref(false);
 // 路由
 const router=useRouter();
 // 登出
-const Signout=()=>{
-  ElMessage.success("登出帳號成功");
-  router.push("/login");
+const Signout=async()=>{
+  const res=await axios.post("/EMSUser/Signout");
+  if(res.data.message==="登出成功"){
+    ElMessage.success(res.data.message);
+    router.push("/login");
+  }
 }
 </script>
 <style scoped>
