@@ -1,4 +1,5 @@
 <template>
+<el-button type="primary" style="margin-bottom: 15px;" @click.prevent="AddDialog=true">新增</el-button>
 <el-card></el-card>
 <el-row style="margin-top: 10px;">
 <!-- 存放員工表 -->
@@ -52,6 +53,38 @@
 <el-button @click="SelectUserDialog=false" type="success">關閉</el-button>
 </template>
 </el-dialog>
+<!-- 新增視窗 -->
+<el-dialog title="新增員工資料" width="500px" v-model="AddDialog">
+<el-form :model="AddForm" ref="AddFormRef" :rules="AddRules">
+<!-- 姓名 -->
+<el-form-item prop="Name" label="姓名:">
+  <el-input v-model="AddForm.Name" placeholder="請輸入姓名:"></el-input>
+</el-form-item>
+<el-form-item prop="Department" label="部門:">
+<el-select v-model="AddForm.Department" placeholder="請選擇部門:">
+  <el-option value="管理部" label="管理部"></el-option>
+  <el-option value="資訊部門" label="資訊部門"></el-option>
+  <el-option value="行政人資部" label="行政人資部"></el-option>
+  <el-option value="財務會計部" label="財務會計部"></el-option>
+  <el-option value="行銷企劃部" label="行銷企劃部"></el-option>
+  <el-option value="物流部" label="物流部"></el-option>
+</el-select>
+</el-form-item>
+<el-form-item prop="HireDate" label="入職時間">
+<el-date-picker v-model="AddForm.HireDate" placeholder="請選擇入職時間" type="datetime" style="width: 100%;"></el-date-picker>
+</el-form-item>
+<el-form-item prop="Phone" label="電話:">
+  <el-input v-model="AddForm.Phone" placeholder="請輸入電話號碼:"></el-input>
+</el-form-item>
+<el-form-item prop="Email" label="信箱:">
+  <el-input v-model="AddForm.Email" placeholder="請輸入電子信箱:"></el-input>
+</el-form-item>
+<el-form-item >
+  <el-button type="primary" @click="AddEmployee()" :loading="AddButtonLoading">新增</el-button>
+<el-button @click.prevent="AddDialog=false" type="success">取消</el-button>
+</el-form-item>
+</el-form>
+</el-dialog>
 </template>
 <script setup>
 import axios from 'axios';
@@ -60,6 +93,34 @@ import { onMounted, reactive, ref } from 'vue';
 onMounted(()=>{
     GETEmployeeTop5();
 });
+// 新增表單規則
+const AddRules={
+    Name:[
+        { required: true, message: '請輸入姓名', trigger: 'blur' }
+    ],
+    Department:[
+        { required: true, message: '請選擇部門', trigger: 'blur' }
+    ],
+    HireDate:[
+        { required: true, message: '請選擇入職日期', trigger: 'blur' }
+    ],
+    Phone:[
+        { required: true, message: '請輸入手機電話', trigger: 'blur' }
+    ],
+    Email:[
+        { required: true, message: '請輸入Email', trigger: 'blur' },
+        {pattern: /^[A-Za-z0-9._%+-]+@gmail\.com$/,message: '電子郵件必須使用 @gmail.com',trigger: 'blur'}
+    ],
+    
+};
+// 新增表單ref
+const AddFormRef=ref(null);
+// 新增表單
+const AddDialog=ref(false);
+// 新增按鈕加載
+const AddButtonLoading=ref(false);
+// 新增表單
+const AddForm=reactive({Name:"",Department:"",HireDate:"",Phone:"",Email:""});
 // 查看視窗
 const SelectUserDialog=ref(false);
 // 查看員工當前資料物件
@@ -139,5 +200,32 @@ const DelectEmployee=async()=>{
 const SelectUser=(Row)=>{
     Object.assign(UserObject,Row);
     SelectUserDialog.value=true;
+}
+// 新增員工資料
+const AddEmployee=async()=>{
+    try {
+    await AddFormRef.value.validate()
+    } catch {
+    // 驗證失敗，結束這個函式
+    return
+     }
+    try
+    {
+        AddButtonLoading.value=true;
+        const res=await axios.post("/EMSEmployee/AddEmployee",AddForm);
+        if(res.data.message==="新增資料不能沒輸入"){
+            ElMessage.warning(res.data.message);
+        }else if(res.data.message==="該員工資料重複不能新增"){
+            ElMessage.warning(res.data.message);
+        }else if(res.data.message==="新增員工資料成功"){
+            ElMessage.success(res.data.message);
+            GETEmployeeTop5();
+        }
+        AddButtonLoading.value=false;
+        AddDialog.value=false;
+        AddFormRef.value.resetFields()
+    }catch(error){
+        ElMessage.error("新增員工資料發生錯誤");
+    }
 }
 </script>
