@@ -1,6 +1,48 @@
 <template>
-<el-button type="primary" style="margin-bottom: 15px;" @click.prevent="AddDialog=true">新增</el-button>
-<el-card></el-card>
+<el-card>
+<!-- 搜尋表單 -->
+<el-form :model="SearchForm" ref="SearchFormRef" :rules="SearchRules">
+<el-row :gutter="5">
+<!-- 姓名 -->
+<el-col :span="4">
+<el-form-item prop="Name">
+   <el-input v-model="SearchForm.Name" placeholder="請輸入姓名"></el-input>
+</el-form-item>
+</el-col>
+<!-- 部門 -->
+<el-col :span="4">
+<el-form-item prop="Department" >
+<el-select v-model="SearchForm.Department" placeholder="請選擇部門:">
+  <el-option value="管理部" label="管理部"></el-option>
+  <el-option value="資訊部門" label="資訊部門"></el-option>
+  <el-option value="行政人資部" label="行政人資部"></el-option>
+  <el-option value="財務會計部" label="財務會計部"></el-option>
+  <el-option value="行銷企劃部" label="行銷企劃部"></el-option>
+  <el-option value="物流部" label="物流部"></el-option>
+  <el-option value="業務部" label="業務部"></el-option>
+</el-select>
+</el-form-item>
+</el-col>
+<!-- 入職時間 -->
+<el-col :span="4">
+<el-form-item prop="HireDate">
+<el-date-picker v-model="SearchForm.HireDate" placeholder="請選擇入職時間" type="date"></el-date-picker>
+</el-form-item>    
+</el-col>
+<!-- 電話號碼 -->
+<el-col :span="4">
+<el-form-item prop="Phone">
+   <el-input v-model="SearchForm.Phone" placeholder="請輸入電話號碼"></el-input>
+</el-form-item>
+</el-col>
+<el-col :span="8">
+<el-button @click="SearchEmployee()" :loading="SearchLoading"  type="info">搜尋</el-button>
+<el-button @click="Remake()" type="success">重製</el-button>
+<el-button type="primary"  @click.prevent="AddDialog=true">新增</el-button>
+</el-col>
+</el-row>
+ </el-form>
+</el-card>
 <el-row style="margin-top: 10px;">
 <!-- 存放員工表 -->
 <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
@@ -68,10 +110,11 @@
   <el-option value="財務會計部" label="財務會計部"></el-option>
   <el-option value="行銷企劃部" label="行銷企劃部"></el-option>
   <el-option value="物流部" label="物流部"></el-option>
+  <el-option value="業務部" label="業務部"></el-option>
 </el-select>
 </el-form-item>
 <el-form-item prop="HireDate" label="入職時間">
-<el-date-picker v-model="AddForm.HireDate" placeholder="請選擇入職時間" type="datetime" style="width: 100%;"></el-date-picker>
+<el-date-picker v-model="AddForm.HireDate" placeholder="請選擇入職時間" type="date" style="width: 100%;"></el-date-picker>
 </el-form-item>
 <el-form-item prop="Phone" label="電話:">
   <el-input v-model="AddForm.Phone" placeholder="請輸入電話號碼:"></el-input>
@@ -113,6 +156,18 @@ const AddRules={
     ],
     
 };
+// 新增表單規則
+const SearchRules={
+    Name:[
+        { required: true, message: '姓名必須輸入', trigger: 'blur' }
+    ],
+};
+// 搜尋加載
+const SearchLoading=ref(false);
+// 條件查詢表單ref
+const SearchFormRef=ref(null);
+// 條件查詢表單
+const SearchForm=reactive({Name:"",Department:"",HireDate:"",Phone:""});
 // 新增表單ref
 const AddFormRef=ref(null);
 // 新增表單
@@ -226,6 +281,38 @@ const AddEmployee=async()=>{
         AddFormRef.value.resetFields()
     }catch(error){
         ElMessage.error("新增員工資料發生錯誤");
+    }
+}
+// 重製表單
+const Remake=()=>{
+    SearchFormRef.value.resetFields();
+    GETEmployeeTop5();
+}
+// 條件搜尋
+const SearchEmployee=async()=>{
+    try
+    {
+         await SearchFormRef.value.validate();
+    }catch{
+        return;
+    }
+    try{
+        SearchLoading.value=true;
+        const res=await axios.get("/EMSEmployee/SearchEmployee",{
+        params:{
+            Name:SearchForm.Name,
+            Department:SearchForm.Department,
+            HireDate:SearchForm.HireDate,
+            Phone:SearchForm.Phone,
+        }
+    });
+    if(res.data.message==="條件查詢成功"){
+        ElMessage.success(res.data.message);
+        EmployeeTable.value=res.data.table;
+    }
+    SearchLoading.value=false;
+    }catch(error){
+        ElMessage.error("條件查詢失敗");
     }
 }
 </script>
