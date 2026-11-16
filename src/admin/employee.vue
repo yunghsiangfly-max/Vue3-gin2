@@ -53,6 +53,7 @@
   <el-table-column label="入職日期" prop="HireDate"></el-table-column>
   <el-table-column label="手機電話" prop="Phone"></el-table-column>
   <el-table-column label="電子信箱" prop="Email"></el-table-column>
+  <el-table-column label="員工編號" prop="EmployeeID"></el-table-column>
   <el-table-column label="操作" >
     <template #default="scope">
         <el-button type="primary">修改</el-button>
@@ -122,6 +123,9 @@
 <el-form-item prop="Email" label="信箱:">
   <el-input v-model="AddForm.Email" placeholder="請輸入電子信箱:"></el-input>
 </el-form-item>
+<el-form-item prop="EmployeeID" label="員工編號">
+  <el-input v-model="AddForm.EmployeeID" placeholder="請輸入員工編號"></el-input>
+</el-form-item>
 <el-form-item >
   <el-button type="primary" @click="AddEmployee()" :loading="AddButtonLoading">新增</el-button>
 <el-button @click.prevent="AddDialog=false" type="success">取消</el-button>
@@ -154,9 +158,11 @@ const AddRules={
         { required: true, message: '請輸入Email', trigger: 'blur' },
         {pattern: /^[A-Za-z0-9._%+-]+@gmail\.com$/,message: '電子郵件必須使用 @gmail.com',trigger: 'blur'}
     ],
-    
+    EmployeeID:[
+        { required: true, message: '員工編號不能為空', trigger: 'blur' }
+    ]
 };
-// 新增表單規則
+// 搜尋表單規則
 const SearchRules={
     Name:[
         { required: true, message: '姓名必須輸入', trigger: 'blur' }
@@ -175,7 +181,7 @@ const AddDialog=ref(false);
 // 新增按鈕加載
 const AddButtonLoading=ref(false);
 // 新增表單
-const AddForm=reactive({Name:"",Department:"",HireDate:"",Phone:"",Email:""});
+const AddForm=reactive({Name:"",Department:"",HireDate:"",Phone:"",Email:"",EmployeeID:""});
 // 查看視窗
 const SelectUserDialog=ref(false);
 // 查看員工當前資料物件
