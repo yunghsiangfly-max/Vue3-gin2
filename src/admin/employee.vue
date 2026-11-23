@@ -56,7 +56,7 @@
   <el-table-column label="員工編號" prop="EmployeeID"></el-table-column>
   <el-table-column label="操作" >
     <template #default="scope">
-        <el-button type="primary">修改</el-button>
+        <el-button type="primary" @click="GoUpdateDialog(scope.row)">修改</el-button>
         <el-button type="danger" @click="GoDelectDialog(scope.row.ID)">刪除</el-button>
     </template>
   </el-table-column>
@@ -132,6 +132,41 @@
 </el-form-item>
 </el-form>
 </el-dialog>
+<!-- 修改表單彈窗 -->
+<el-dialog v-model="UpdateDialog" width="600px">
+<el-form :model="UpdateForm" :rules="UpdateRules" ref="UpdateFormRef">
+<el-form-item prop="Name" label="姓名">
+  <el-input v-model="UpdateForm.Name" placeholder="請輸入姓名"></el-input>
+</el-form-item>
+<el-form-item prop="Department" label="部門">
+<el-select v-model="UpdateForm.Department" placeholder="請選擇部門:">
+  <el-option value="管理部" label="管理部"></el-option>
+  <el-option value="資訊部門" label="資訊部門"></el-option>
+  <el-option value="行政人資部" label="行政人資部"></el-option>
+  <el-option value="財務會計部" label="財務會計部"></el-option>
+  <el-option value="行銷企劃部" label="行銷企劃部"></el-option>
+  <el-option value="物流部" label="物流部"></el-option>
+  <el-option value="業務部" label="業務部"></el-option>
+</el-select>
+</el-form-item>
+<el-form-item prop="HireDate" label="入職時間">
+<el-date-picker v-model="UpdateForm.HireDate" placeholder="請選擇入職時間" type="date" style="width: 100%;"></el-date-picker>
+</el-form-item>
+<el-form-item prop="Phone" label="電話:">
+  <el-input v-model="UpdateForm.Phone" placeholder="請輸入電話號碼:"></el-input>
+</el-form-item>
+<el-form-item prop="Email" label="信箱:">
+  <el-input v-model="UpdateForm.Email" placeholder="請輸入電子信箱:"></el-input>
+</el-form-item>
+<el-form-item prop="EmployeeID" label="員工編號">
+  <el-input v-model="UpdateForm.EmployeeID" placeholder="請輸入員工編號"></el-input>
+</el-form-item>
+<el-form-item >
+  <el-button type="primary"  @click="UpdateEmployee()" :loading="UpdateLoading">修改</el-button>
+<el-button @click.prevent="UpdateDialog=false" type="success">取消</el-button>
+</el-form-item>
+</el-form>
+</el-dialog>
 </template>
 <script setup>
 import axios from 'axios';
@@ -140,6 +175,36 @@ import { onMounted, reactive, ref } from 'vue';
 onMounted(()=>{
     GETEmployeeTop5();
 });
+// 修改加載
+const UpdateLoading=ref(false);
+// 修改表單ref
+const UpdateFormRef=ref(null);
+// 修改表單
+const UpdateForm=reactive({Name:"",Department:"",HireDate:"",Phone:"",Email:"",EmployeeID:""});
+// 修改表單規則
+const UpdateRules={
+    Name:[
+        { required:true,message:"姓名必須輸入", trigger:"blur"}
+    ],
+    Department:[
+        { required: true, message: '請選擇部門', trigger: 'blur' }
+    ],
+    HireDate:[
+        { required: true, message: '請選擇入職日期', trigger: 'blur' }
+    ],
+    Phone:[
+        { required: true, message: '請輸入手機電話', trigger: 'blur' }
+    ],
+    Email:[
+        { required: true, message: '請輸入Email', trigger: 'blur' },
+        {pattern: /^[A-Za-z0-9._%+-]+@gmail\.com$/,message: '電子郵件必須使用 @gmail.com',trigger: 'blur'}
+    ],
+    EmployeeID:[
+        { required: true, message: '員工編號不能為空', trigger: 'blur' }
+    ]
+}
+// 修改彈窗
+const UpdateDialog=ref(false);
 // 新增表單規則
 const AddRules={
     Name:[
@@ -319,6 +384,33 @@ const SearchEmployee=async()=>{
     SearchLoading.value=false;
     }catch(error){
         ElMessage.error("條件查詢失敗");
+    }
+}
+// 前往修改視窗
+const GoUpdateDialog=(Row)=>{
+    Object.assign(UpdateForm,Row);
+    UpdateDialog.value=true;
+}
+// 修改員工資料
+const UpdateEmployee=async()=>{
+    try{
+        UpdateFormRef.value.validate();
+    }catch{
+        return;
+    }
+    try{
+        UpdateLoading.value=true;
+        const res=await axios.post("/EMSEmployee/UpdateEmployee",UpdateForm);
+        if(res.data.message==="修改資料不能沒輸入"){
+            ElMessage.warning(res.data.message);
+        }else if(res.data.message==="修改成功"){
+            ElMessage.success(res.data.message);
+            GETEmployeeTop5();
+        }
+        UpdateLoading.value=false;
+        UpdateDialog.value=false;
+    }catch(error){
+        ElMessage.error("修改表單失敗");
     }
 }
 </script>

@@ -3,6 +3,7 @@ import Login from "../Login.vue";
 import Register from "../Register.vue";
 import AdminHome from "../admin/adminHome.vue";
 import Employee from "../admin/employee.vue";
+import EmployeeSalary from "../admin/employeeSalary.vue";
 const router=createRouter({
     history:createWebHistory(),
     routes:[
@@ -27,6 +28,10 @@ const router=createRouter({
                 {
                     path:"employee",
                     component:Employee
+                },
+                {
+                    path:"salary",
+                    component:EmployeeSalary
                 }
             ]
         }

@@ -41,6 +41,10 @@
             <el-icon><User /></el-icon>
             <span>員工管理</span>
           </el-menu-item>
+           <el-menu-item index="/AdminHome/salary">
+            <el-icon><User /></el-icon>
+            <span>員工薪資管理</span>
+          </el-menu-item>
         </el-menu>
       </el-aside>
 
