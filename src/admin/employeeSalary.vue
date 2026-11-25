@@ -28,8 +28,8 @@
 <el-dialog v-model="DelectDialog" width="500px" title="刪除員工薪資">
     <p>是否要刪除該筆員工薪資?</p>
     <template #footer>
-        <el-button type="" @click="DelectSalary()" :loading="DelectLoading">刪除</el-button>
-        <el-button type="" @click.prevent="DelectDialog=false">取消</el-button>
+        <el-button type="danger" @click="DelectSalary()" :loading="DelectLoading">刪除</el-button>
+        <el-button type="success" @click.prevent="DelectDialog=false" >取消</el-button>
     </template>
 </el-dialog>
 </template>
