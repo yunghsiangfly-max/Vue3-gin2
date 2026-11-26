@@ -8,7 +8,7 @@
             <h1 class="MyH1">企業員工管理系統</h1>
 
             <el-form
-              ref="LoginForm"
+              ref="LoginFormref"
               :model="User"
               :rules="Rules"
             >
@@ -86,7 +86,7 @@ const User = reactive({
 const LoginButtonLoading = ref(false);
 
 // 表單實例
-const LoginForm = ref(null);
+const LoginFormref = ref(null);
 
 const router = useRouter();
 
@@ -116,37 +116,27 @@ const Rules = reactive({
 });
 
 // 登入表單驗證
-const LoginSubmit = () => {
-  LoginForm.value.validate(async(Valid) => {
-    if (Valid) 
-    {
-      LoginButtonLoading.value=true;
-      const res=await axios.get("/EMSUser/Login",{params:{
-          UserName:User.UserName,
-          PassWord:User.PassWord,
-          Perm:User.Perm,
-      }});
-      if(res.data.message==="用戶名或者帳號不能沒輸入"){
-        ElMessage.warning(res.data.message);
-      }else if(res.data.message==="權限不能沒選擇"){
-        ElMessage.warning(res.data.message);
-      }else if(res.data.message==="帳號不存在"){
-        ElMessage.warning(res.data.message);
-      }else if(res.data.message==="密碼錯誤"){
-        ElMessage.error(res.data.message);
-      }else if(res.data.message==="權限錯誤"){
-        ElMessage.error(res.data.message);
-      }else if(res.data.message==="登入成功,歡迎"){
+const LoginSubmit = async() => {
+  try
+  {
+    LoginFormref.value.validate()
+  }catch{
+    return;
+  }
+  try{
+    LoginButtonLoading.value=true;
+    const res=await axios.post("/EMSUser/Login",User);
+    if(res.data.message==="登入成功,歡迎"){
         if(res.data.perm=="管理員"){
           ElMessage.success(res.data.message);
           router.push("/AdminHome");
         }
       }
-      LoginButtonLoading.value=false;
-    } else {
-      ElMessage.error("表單驗證失敗");
-    }
-  });
+    LoginButtonLoading.value=false;
+  }catch(error){
+    ElMessage.error(error.response.data.message);
+    LoginButtonLoading.value=false;
+  }
 };
 
 // 前往註冊頁面

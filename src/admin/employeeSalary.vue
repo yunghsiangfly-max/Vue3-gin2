@@ -4,7 +4,7 @@
 </el-card>
 <el-row style="margin-top: 15px;">
 <el-col  :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
-<el-table :data="SalaryTable" border :v-loading="TableLoading">
+<el-table :data="SalaryTable" border v-loading="TableLoading">
   <el-table-column label="索引" prop="ID"></el-table-column>
   <el-table-column label="員工編號" prop="EmployeeID"></el-table-column>
   <el-table-column label="員工薪資" prop="Salary"></el-table-column>

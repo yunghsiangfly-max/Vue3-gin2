@@ -73,11 +73,21 @@ import axios from 'axios';
 const SignoutDialog=ref(false);
 // 路由
 const router=useRouter();
+// 登出加載
+const SignoutLoading=ref(false);
 // 登出
 const Signout=async()=>{
-  const res=await axios.post("/EMSUser/Signout");
+  try{
+  SignoutLoading.value=true;
+    const res=await axios.post("/EMSUser/Signout");
   if(res.data.message==="登出成功"){
     ElMessage.success(res.data.message);
+    router.push("/login");
+  }
+  SignoutLoading.value=false;
+  }catch(error){
+    SignoutLoading.value=false;
+    ElMessage.error(error.response.data.message);
     router.push("/login");
   }
 }
