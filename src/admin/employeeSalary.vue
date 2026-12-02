@@ -11,7 +11,7 @@
   <el-table-column label="領薪資日期" prop="SalaryMonth"></el-table-column>
   <el-table-column label="操作" >
     <template #default="scope">
-        <el-button type="success">修改</el-button>
+        <el-button type="success" @click="GoUpdateDialog(scope.row)">修改</el-button>
     <el-button type="danger" @click="GoDelectDialog(scope.row.ID)">刪除</el-button>
     </template>
   </el-table-column>
@@ -60,6 +60,27 @@
 <el-button @click.prevent="AddDialog=false" type="success">取消</el-button>
 </template>
 </el-dialog>
+<!-- 修改表單 -->
+<el-dialog v-model="UpdateDialog" title="修改員工薪資" width="450px">
+<el-form :model="UpdateForm" :rules="UpdateSalaryRules" ref="UpdateFormRef" label-position="Right">
+  <el-form-item label="自增索引:">
+  <el-input v-model="UpdateForm.ID" placeholder="編號自增" disabled></el-input>
+</el-form-item>
+<el-form-item label="員工編號:" prop="EmployeeID">
+  <el-input v-model="UpdateForm.EmployeeID" placeholder="請輸入員工編號" ></el-input>
+</el-form-item>
+<el-form-item label="員工薪資:" prop="Salary">
+  <el-input-number v-model="UpdateForm.Salary" placeholder="請輸入員工薪資" style="width: 100%;"></el-input-number>
+</el-form-item>
+<el-form-item prop="SalaryMonth" label="領薪月份">
+<el-date-picker v-model="UpdateForm.SalaryMonth" placeholder="請選擇領薪月份" type="month" style="width: 100%;" format="YYYY-MM-DD" value-format="YYYY-MM-DD"></el-date-picker>
+</el-form-item>
+</el-form>
+<template #footer>
+<el-button @click="UpdateEmployeeSalary()" :loading="UpdateButtonLoading">修改</el-button>
+<el-button type="success" @click.prevent="UpdateDialog=false">取消</el-button>
+</template>
+</el-dialog>
 </template>
 <script setup>
 import axios from 'axios';
@@ -68,6 +89,46 @@ import { onMounted, reactive, ref } from 'vue';
 onMounted(()=>{
     GETEmployeeSalaryTop5();
 });
+// 修改表單開啟
+const UpdateDialog=ref(false);
+// 修改表單ref
+const UpdateFormRef=ref(null);
+// 修改規則
+const UpdateSalaryRules = {
+  EmployeeID: [
+    {
+      required: true,
+      whitespace: true,
+      message: '請輸入員工編號',
+      trigger: 'blur'
+    }
+  ],
+  Salary: [
+    {
+      required: true,
+      type: 'number',
+      message: '請輸入薪資',
+      trigger: 'blur'
+    },
+    {
+      type: 'integer',
+      min: 1,
+      message: '薪資必須大於 0，且為整數',
+      trigger: 'blur'
+    }
+  ],
+  SalaryMonth: [
+    {
+      required: true,
+      message: '請選擇領薪月份',
+      trigger: 'change'
+    }
+  ]
+}
+// 修改按鈕加載
+const UpdateButtonLoading=ref(false);
+// 修改表單
+const UpdateForm=reactive({ID:0,EmployeeID:"",Salary:0,SalaryMonth:""});
 // 新增表單
 const AddForm=reactive({EmployeeID:"",Salary:0,SalaryMonth:""});
 // 新增視窗
@@ -189,12 +250,44 @@ const AddEmployeeSalary=async()=>
             ElMessage.success(res.data.message);
             GETEmployeeSalaryTop5();
         }
+        AddFormRef.value.resetFields();
         AddButtonLoading.value=false;
         AddDialog.value=false;
     }catch(error){
         ElMessage.error(error.response.data.message);
         AddButtonLoading.value=false;
         AddDialog.value=false;
+    }
+}
+// 開啟修改表單
+const GoUpdateDialog=(Row)=>{
+    Object.assign(UpdateForm,Row);
+    UpdateDialog.value=true;
+    console.log(UpdateForm);
+}
+// 修改員工薪資資料
+const UpdateEmployeeSalary=async()=>{
+    try
+    {
+        UpdateFormRef.value.validate();
+    }catch{
+        return;
+    }
+    try
+    {
+        UpdateButtonLoading.value=true;
+        const res=await axios.post("/EmployeeSalary/UpdateEmployeeSalary",UpdateForm);
+        if(res.data.message==="修改員工薪資成功"){
+            GETEmployeeSalaryTop5();
+            ElMessage.success(res.data.message);
+        }
+        UpdateButtonLoading.value=false;
+        UpdateDialog.value=false;
+        UpdateFormRef.value.resetFields();
+    }catch(error){
+        ElMessage.error(error.response.data.message);
+        UpdateButtonLoading.value=false;
+        UpdateDialog.value=false;
     }
 }
 </script>
