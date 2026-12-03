@@ -172,6 +172,7 @@
 import axios from 'axios';
 import { ElMessage } from 'element-plus';
 import { onMounted, reactive, ref } from 'vue';
+import { AdminAuth } from '../AdminAuth';
 onMounted(()=>{
     GETEmployeeTop5();
 });
@@ -275,6 +276,10 @@ const GETEmployeeTop5=async()=>{
         }
         tableLoading.value=false;
     }catch(error){
+    if (AdminAuth(error)) 
+    {
+        return;
+    }
         tableLoading.value=true;
         ElMessage.error("查詢員工表前五筆發生錯誤");
     }
@@ -295,6 +300,10 @@ const GetEmployeePagination=async()=>{
         tableLoading.value=false;
     }catch(error)
     {
+        if (AdminAuth(error)) 
+        {
+            return;
+        }
         tableLoading.value=true;
         ElMessage.error("分頁查詢發生錯誤");
     }
@@ -319,6 +328,10 @@ const DelectEmployee=async()=>{
         DelectLoading.value=false;
         DelectDialog.value=false;
     }catch(error){
+        if (AdminAuth(error)) 
+        {
+            return;
+        }
         ElMessage.error("刪除失敗");
     }
 }
@@ -351,6 +364,10 @@ const AddEmployee=async()=>{
         AddDialog.value=false;
         AddFormRef.value.resetFields()
     }catch(error){
+        if (AdminAuth(error)) 
+        {
+            return;
+        }
         ElMessage.error("新增員工資料發生錯誤");
     }
 }
@@ -383,6 +400,10 @@ const SearchEmployee=async()=>{
     }
     SearchLoading.value=false;
     }catch(error){
+        if (AdminAuth(error)) 
+        {
+            return;
+        }
         ElMessage.error("條件查詢失敗");
     }
 }
@@ -394,7 +415,7 @@ const GoUpdateDialog=(Row)=>{
 // 修改員工資料
 const UpdateEmployee=async()=>{
     try{
-        UpdateFormRef.value.validate();
+        await UpdateFormRef.value.validate();
     }catch{
         return;
     }
@@ -410,6 +431,10 @@ const UpdateEmployee=async()=>{
         UpdateLoading.value=false;
         UpdateDialog.value=false;
     }catch(error){
+        if (AdminAuth(error)) 
+        {
+            return;
+        }
         ElMessage.error("修改表單失敗");
     }
 }

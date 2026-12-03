@@ -82,7 +82,7 @@ const Signout=async()=>{
     const res=await axios.post("/EMSUser/Signout");
   if(res.data.message==="登出成功"){
     ElMessage.success(res.data.message);
-    router.push("/login");
+    router.replace("/login");
   }
   SignoutLoading.value=false;
   }catch(error){
