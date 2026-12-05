@@ -1,19 +1,23 @@
-import { ElMessage } from "element-plus"
-import { useRouter } from "vue-router";
-const router=useRouter();
+import { ElMessage } from "element-plus";
+import router from "./router";
+
 // 權限驗證
-export function AdminAuth(Error) {
-    if (Error.response?.data?.message === "請先登入") {
-        ElMessage.error(Error.response.data.message);
-        router.replace("/login");
+export function AdminAuth(error) {
+
+    const message = error.response?.data?.message;
+
+    if (message === "請先登入" ||
+        message === "Session過期請重新登入") {
+
+        ElMessage.error(message);
+        router.replace("/login");ㄅ
         return true;
-    } else if (Error.response?.data?.message === "Session過期請重新登入") {
-        ElMessage.error(Error.response.data.message);
-        router.replace("/login");
-        return true;
-    } else if (Error.response?.data?.message === "你沒有管理員權限") {
-        ElMessage.error(Error.response.data.message);
-        router.replace("/login");
+
+    } else if (message === "你沒有管理員權限") {
+
+        ElMessage.error(message);
         return true;
     }
+
+    return false;
 }
