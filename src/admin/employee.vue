@@ -268,6 +268,7 @@ const EmployeeTable=ref([]);
 const GETEmployeeTop5=async()=>{
     try
     {
+        page.value=1;
         tableLoading.value=true;
         const res=await axios.get("/EMSEmployee/GETEmployeeTop5");
         if(res.data.message==="查詢員工表前五筆成功")

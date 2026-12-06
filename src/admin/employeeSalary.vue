@@ -11,8 +11,9 @@
   <el-table-column label="領薪資日期" prop="SalaryMonth"></el-table-column>
   <el-table-column label="操作" >
     <template #default="scope">
-        <el-button type="success" @click="GoUpdateDialog(scope.row)">修改</el-button>
+    <el-button type="success" @click="GoUpdateDialog(scope.row)">修改</el-button>
     <el-button type="danger" @click="GoDelectDialog(scope.row.ID)">刪除</el-button>
+    <el-button type="info" @click="GoSelectDialog(scope.row)">檢視</el-button>
     </template>
   </el-table-column>
 </el-table>
@@ -81,6 +82,18 @@
 <el-button type="success" @click.prevent="UpdateDialog=false">取消</el-button>
 </template>
 </el-dialog>
+<!-- 檢視視窗 -->
+<el-dialog v-model="SelectDialog" width="500px" title="檢視用戶薪資">
+<el-descriptions :column="2" border>
+  <el-descriptions-item label="索引">{{SelectRow.ID}}</el-descriptions-item>
+  <el-descriptions-item label="員工編號">{{SelectRow.EmployeeID }}</el-descriptions-item>
+  <el-descriptions-item label="領薪月份">{{SelectRow.SalaryMonth}}</el-descriptions-item>
+  <el-descriptions-item label="薪資">{{SelectRow.Salary}}</el-descriptions-item>
+</el-descriptions>
+<template #footer>
+<el-button @click.prevent="SelectDialog=false">關閉</el-button>
+</template>
+</el-dialog>
 </template>
 <script setup>
 import axios from 'axios';
@@ -89,6 +102,10 @@ import { onMounted, reactive, ref } from 'vue';
 onMounted(()=>{
     GETEmployeeSalaryTop5();
 });
+// 檢視視窗開啟
+const SelectDialog=ref(false);
+// 檢視視窗用戶薪資資料
+const SelectRow=reactive({});
 // 修改表單開啟
 const UpdateDialog=ref(false);
 // 修改表單ref
@@ -289,5 +306,10 @@ const UpdateEmployeeSalary=async()=>{
         UpdateButtonLoading.value=false;
         UpdateDialog.value=false;
     }
+}
+// 前往檢視視窗
+const GoSelectDialog=(Row)=>{
+  Object.assign(SelectRow,Row);
+  SelectDialog.value=true;
 }
 </script>

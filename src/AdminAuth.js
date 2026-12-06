@@ -1,7 +1,7 @@
 import { ElMessage } from "element-plus";
-import router from "./router";
+import router from "./router/router.js";
 
-// 權限驗證
+// 權限驗證錯誤處理
 export function AdminAuth(error) {
 
     const message = error.response?.data?.message;
@@ -10,7 +10,7 @@ export function AdminAuth(error) {
         message === "Session過期請重新登入") {
 
         ElMessage.error(message);
-        router.replace("/login");ㄅ
+        router.replace("/login");
         return true;
 
     } else if (message === "你沒有管理員權限") {
