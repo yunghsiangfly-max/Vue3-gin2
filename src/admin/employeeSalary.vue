@@ -1,6 +1,80 @@
 <template>
-<el-card>
-<el-button @click.prevent="AddDialog=true">新增</el-button>
+<el-card class="search-card">
+  <el-form
+    :model="SearchForm"
+    ref="SearchFormRef"
+    :rules="SearchRules"
+    label-position="top"
+  >
+    <el-row :gutter="16" align="bottom">
+      <!-- 員工編號 -->
+      <el-col :xs="24" :sm="12" :md="8" :lg="6">
+        <el-form-item prop="EmployeeID" label="員工編號">
+          <el-input-tag
+            v-model="SearchForm.EmployeeID"
+            placeholder="請輸入員工編號，按 Enter 新增"
+            clearable
+            class="full-width"
+          />
+        </el-form-item>
+      </el-col>
+
+      <!-- 最低薪資 -->
+      <el-col :xs="24" :sm="12" :md="8" :lg="4">
+        <el-form-item prop="MinSalary" label="最低薪資">
+          <el-input-number
+            v-model="SearchForm.MinSalary"
+            placeholder="最低薪資"
+            :min="0"
+            controls-position="right"
+            class="full-width"
+          />
+        </el-form-item>
+      </el-col>
+
+      <!-- 最高薪資 -->
+      <el-col :xs="24" :sm="12" :md="8" :lg="4">
+        <el-form-item prop="MaxSalary" label="最高薪資">
+          <el-input-number
+            v-model="SearchForm.MaxSalary"
+            placeholder="最高薪資"
+            :min="0"
+            controls-position="right"
+            class="full-width"
+          />
+        </el-form-item>
+      </el-col>
+
+      <!-- 領薪月份區間 -->
+      <el-col :xs="24" :sm="12" :md="12" :lg="6">
+        <el-form-item prop="SalaryMonth" label="領薪月份">
+          <el-date-picker
+            v-model="SearchForm.SalaryMonth"
+            type="monthrange"
+            range-separator="到"
+            start-placeholder="開始月份"
+            end-placeholder="結束月份"
+            value-format="YYYY-MM-DD"
+            format="YYYY 年 MM 月"
+            class="full-width"
+          />
+        </el-form-item>
+      </el-col>
+
+      <!-- 操作按鈕 -->
+      <el-col :xs="24" :sm="24" :md="12" :lg="4">
+        <el-form-item class="search-actions">
+          <el-button
+            type="primary"
+            @click="SearchEmployeeSalary()"
+            :loading="SearchButtonLoading"
+          >搜尋</el-button>
+          <el-button @click.prevent="AddDialog = true" type="success">新增</el-button>
+          <el-button @click.prevent="ResetSearchForm">重設</el-button>
+        </el-form-item>
+      </el-col>
+    </el-row>
+  </el-form>
 </el-card>
 <el-row style="margin-top: 15px;">
 <el-col  :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
@@ -99,9 +173,27 @@
 import axios from 'axios';
 import { ElMessage } from 'element-plus';
 import { onMounted, reactive, ref } from 'vue';
+import { AdminAuth } from '../AdminAuth';
 onMounted(()=>{
     GETEmployeeSalaryTop5();
 });
+const SearchRules = {
+  EmployeeID: [
+    {
+      required: true,
+      type: "array",
+      min: 1,
+      message: "請至少輸入一個員工編號",
+      trigger: "change"
+    }
+  ]
+}
+// 搜尋按鈕加載
+const SearchButtonLoading=ref(false );
+// 搜尋表單ref
+const SearchFormRef=ref(null);
+// 條件搜尋表單
+const SearchForm=reactive({EmployeeID:[],MinSalary:0,MaxSalary:0,SalaryMonth:[]});
 // 檢視視窗開啟
 const SelectDialog=ref(false);
 // 檢視視窗用戶薪資資料
@@ -209,7 +301,11 @@ const GETEmployeeSalaryTop5=async()=>{
         TableLoading.value=false;
         DelectDialog.value=false;
     }catch(error){
-        ElMessage.error("獲取員工薪資表前五筆發生錯誤");
+      if (AdminAuth(error)) 
+      {
+            return;
+      }  
+      ElMessage.error("獲取員工薪資表前五筆發生錯誤");
     }
 }
 // 分頁查詢
@@ -223,8 +319,12 @@ const GETEmployeeSalaryPagination=async()=>{
         SalaryTable.value=res.data.table;
     }
         TableLoading.value=false;
-    }catch{
-        ElMessage.error("分頁查詢員工薪資表發生錯誤");    
+    }catch(error){
+      if(AdminAuth(error)) 
+      {
+            return;
+      }  
+      ElMessage.error("分頁查詢員工薪資表發生錯誤");    
     }
 }
 // 開啟刪除視窗
@@ -245,6 +345,10 @@ const DelectSalary=async()=>{
     }
     DelectLoading.value=false;
     }catch(error){
+    if (AdminAuth(error)) 
+    {
+            return;
+    }
     ElMessage.error("刪除發生錯誤");
     DelectLoading.value=false;
     }
@@ -271,6 +375,10 @@ const AddEmployeeSalary=async()=>
         AddButtonLoading.value=false;
         AddDialog.value=false;
     }catch(error){
+        if (AdminAuth(error)) 
+        {
+            return;
+        }
         ElMessage.error(error.response.data.message);
         AddButtonLoading.value=false;
         AddDialog.value=false;
@@ -302,9 +410,13 @@ const UpdateEmployeeSalary=async()=>{
         UpdateDialog.value=false;
         UpdateFormRef.value.resetFields();
     }catch(error){
-        ElMessage.error(error.response.data.message);
-        UpdateButtonLoading.value=false;
-        UpdateDialog.value=false;
+      if (AdminAuth(error)) 
+      {
+            return;
+      }  
+      ElMessage.error(error.response.data.message);
+      UpdateButtonLoading.value=false;
+      UpdateDialog.value=false;
     }
 }
 // 前往檢視視窗
@@ -312,4 +424,64 @@ const GoSelectDialog=(Row)=>{
   Object.assign(SelectRow,Row);
   SelectDialog.value=true;
 }
+// 重設搜尋條件
+const ResetSearchForm = () => {
+  SearchForm.EmployeeID = [];
+  SearchForm.MinSalary = 0;
+  SearchForm.MaxSalary = 0;
+  SearchForm.SalaryMonth = [];
+  SearchFormRef.value?.clearValidate();
+};
+
+// 條件搜尋
+const SearchEmployeeSalary=async()=>{
+  try{
+    await SearchFormRef.value.validate();
+  }catch{
+    return;
+  }
+  try{
+    SearchButtonLoading.value=true;
+    TableLoading.value=true;
+    const res=await axios.post("/EmployeeSalary/SearchEmployeeSalary",SearchForm);
+    if(res.data.message==="暫無查詢符合條件的"){
+      ElMessage("暫無查詢符合條件的");
+      SalaryTable.value=res.data.table;
+    }else if(res.data.message==="條件查詢成功"){
+      ElMessage.success("條件查詢成功");
+      SalaryTable.value=res.data.table;
+    }
+    SearchButtonLoading.value=false;
+    TableLoading.value=false;
+  }catch(error){
+    if (AdminAuth(error)) 
+    {
+      return;
+    } 
+    ElMessage.error(error.response.data.message);
+  }
+}
+
 </script>
+
+<style scoped>
+.full-width {
+  width: 100%;
+}
+
+.search-actions :deep(.el-form-item__content) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.search-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+
+@media (max-width: 767px) {
+  .search-card :deep(.el-card__body) {
+    padding: 14px;
+  }
+}
+</style>
