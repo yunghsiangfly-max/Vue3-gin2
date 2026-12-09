@@ -2,8 +2,9 @@ import { createRouter, createWebHistory } from "vue-router";
 import Login from "../Login.vue";
 import Register from "../Register.vue";
 import AdminHome from "../admin/adminHome.vue";
-import Employee from "../admin/employee.vue";
+import Employee from "../admin/Employee.vue";
 import EmployeeSalary from "../admin/employeeSalary.vue";
+import EmployeejoinSalary from "../admin/EmployeejoinSalary.vue";
 const router=createRouter({
     history:createWebHistory(),
     routes:[
@@ -26,12 +27,17 @@ const router=createRouter({
             component:AdminHome,
             children:[
                 {
+                    // 員工資料表管理
                     path:"employee",
                     component:Employee
                 },
                 {
+                    // 員工薪資表管理
                     path:"salary",
                     component:EmployeeSalary
+                },{
+                    path:"elployeejoinsalary",
+                    component:EmployeejoinSalary,
                 }
             ]
         }

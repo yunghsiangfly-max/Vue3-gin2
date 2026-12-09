@@ -20,7 +20,11 @@ export default defineConfig({
       '/EmployeeSalary': {
         target: 'http://localhost:8080',
         changeOrigin: true,
-      }
+      },
+      '/EmployeeJoinEmployeeSalary': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
     }
   }
 })
