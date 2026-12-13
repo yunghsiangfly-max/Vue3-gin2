@@ -1,5 +1,61 @@
 <template>
-<el-card></el-card>
+<el-card>
+<el-form :model="SearchForm" ref="SearchFormRef" :rules="SearchRules">
+<el-row :gutter="5">
+  <!-- 姓名 -->
+  <el-col :span="4">
+    <el-form-item prop="Name" label="姓名:">
+        <el-input-tag v-model="SearchForm.Name" placeholder="請輸入姓名"></el-input-tag>
+    </el-form-item>
+  </el-col>
+  <!-- 部門 -->
+  <el-col :span="4">
+    <el-form-item prop="Department" label="部門:">
+    <el-select v-model="SearchForm.Department" placeholder="請選擇部門:" multiple>
+        <el-option value="管理部" label="管理部"></el-option>
+        <el-option value="資訊部" label="資訊部"></el-option>
+        <el-option value="行政人資部" label="行政人資部"></el-option>
+        <el-option value="財務會計部" label="財務會計部"></el-option>
+        <el-option value="行銷企劃部" label="行銷企劃部"></el-option>
+        <el-option value="物流部" label="物流部"></el-option>
+        <el-option value="業務部" label="業務部"></el-option>
+    </el-select>
+    </el-form-item>
+  </el-col>
+  <!-- 部門 -->
+  <el-col :span="4">
+    <el-form-item prop="EmployeeID" label="編號:">
+        <el-input-tag v-model="SearchForm.EmployeeID" placeholder="請輸入員工編號"></el-input-tag>
+    </el-form-item>
+  </el-col>
+  <!-- 最低薪資 -->
+  <el-col :span="4">
+    <el-form-item prop="MinSalary" label="薪資:" style="width:100%;">
+        <el-input-number v-model="SearchForm.MinSalary" placeholder="請輸入最低薪資"></el-input-number>
+    </el-form-item>
+  </el-col>
+  <!-- 最高薪資 -->
+  <el-col :span="4">
+    <el-form-item prop="MaxSalary" label="薪資:" style="width:100%;">
+        <el-input-number v-model="SearchForm.MaxSalary" placeholder="請輸入最高薪資"></el-input-number>
+    </el-form-item>
+  </el-col>
+   <!-- 領薪月份 -->
+    <el-col :span="4">
+        <el-form-item prop="SalaryMonth" >
+          <el-date-picker v-model="SearchForm.SalaryMonth" placeholder="請選擇領薪月份" type="month" value-format="YYYY-MM-DD" format="YYYY-MM-DD"></el-date-picker>
+        </el-form-item>
+    </el-col>
+</el-row>
+<!-- 搜尋按鈕 -->
+ <el-row :gutter="5">
+   <el-col :span="24">
+    <el-button @click="Search()" :loading="SearchButtonLoading" type="primary">搜尋</el-button>
+    <el-button @click="Remake()" :loading="SearchButtonLoading" type="success">重製</el-button>
+   </el-col>
+ </el-row>
+</el-form>    
+</el-card>
 <el-row style="margin-top: 10px;">
 <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
 <el-table :data="EmployeeJoinSalaryTable" v-loading="TableLoading" border>
@@ -19,7 +75,7 @@
   </el-table-column>
 </el-table>
 <!-- 檢視視窗 -->
-<el-dialog v-model="SelectDialog" width="500px">
+<el-dialog v-model="SelectDialog" width="600px" title="員工資訊">
 <el-descriptions border :column="3">
   <el-descriptions-item label="索引">{{SelectEmployee.ID}}</el-descriptions-item>
   <el-descriptions-item label="姓名">{{SelectEmployee.Name}}</el-descriptions-item>
@@ -46,6 +102,22 @@ import axios from 'axios';
 onMounted(()=>{
     GETEmployeeJoinEmployeeSalaryTop10();
 });
+const SearchButtonLoading=ref(false);
+const SearchRules = {
+  EmployeeID: [
+    {
+      required: true,
+      type: "array",
+      min: 1,
+      message: "請至少輸入一個員工編號",
+      trigger: "change",
+    },
+  ],
+};
+// 搜尋表單
+const SearchForm=reactive({Name:[],Department:[],EmployeeID:[],MinSalary:null,MaxSalary:[],SalaryMonth:""});
+// 搜尋表單ref
+const SearchFormRef=ref(null);
 // 檢視員工資料視窗開啟
 const SelectDialog=ref(false);
 // 存放檢視該筆員工資料的物件
@@ -71,8 +143,42 @@ const GETEmployeeJoinEmployeeSalaryTop10=async()=>{
         ElMessage.error(error.response.data.message);
     }
 }
+// 開啟檢視視窗
 const SelectRow=(Row)=>{
     Object.assign(SelectEmployee,Row);
     SelectDialog.value=true;
+}
+// 搜尋
+const Search=async()=>{
+    try{
+        SearchFormRef.value.validate();
+    }catch{
+        return;
+    }
+   try
+   {
+    SearchButtonLoading.value=true;
+    TableLoading.value=true;
+    const res=await axios.post("/EmployeeJoinEmployeeSalary/SearchEmployeeJoinSalary",SearchForm);
+    if(res.data.message==="條件尋搜尋不到符合條件"){
+        ElMessage.warning(res.data.message);
+        EmployeeJoinSalaryTable.value=res.data.table;
+    }else if(res.data.message==="條件查詢成功"){
+        ElMessage.success(res.data.message);
+        EmployeeJoinSalaryTable.value=res.data.table;
+    }
+    SearchButtonLoading.value=false;
+    TableLoading.value=false;
+   }catch(error){
+    if(AdminAuth()){
+        return;
+    }
+    ElMessage.error(error.response.data.message);
+    SearchButtonLoading.value=false;
+   }
+}
+const Remake=()=>{
+    SearchFormRef.value.resetFields();
+    GETEmployeeJoinEmployeeSalaryTop10();
 }
 </script>
