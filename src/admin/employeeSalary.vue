@@ -1,7 +1,7 @@
 <template>
-<el-row style="margin-bottom: 10px;" :gutter="5">
+<el-row :gutter="10" style="margin-bottom: 10px;">
   <!-- 員工最高薪資 -->
-  <el-col :span="6">
+  <el-col :xs="24" :sm="12" :md="6" class="salary-col">
     <el-card style="text-align: center; border-radius: 10px;">
       <el-statistic
         title="員工最高薪資"
@@ -10,24 +10,39 @@
       />
     </el-card>
   </el-col>
+
   <!-- 員工最低薪資 -->
-   <el-col :span="6">
-      <el-card style="text-align: center;border-radius: 10px;">
-        <el-statistic title="員工最低薪資" :value="SalaryStatistic.Min" :value-style="{ fontSize: '28px', fontWeight:'bold' }"></el-statistic>
-      </el-card>
-   </el-col>
-    <!-- 員工平均薪資 -->
-   <el-col :span="6">
-      <el-card style="text-align: center;border-radius: 10px;">
-        <el-statistic title="員工平均薪資" :value="SalaryStatistic.Avg" :value-style="{ fontSize: '28px', fontWeight:'bold' }"></el-statistic>
-      </el-card>
-   </el-col>
-    <!-- 員工薪資總和 -->
-   <el-col :span="6">
-      <el-card style="text-align: center;border-radius: 10px;">
-        <el-statistic title="員工薪資總和" :value="SalaryStatistic.Sum" :value-style="{ fontSize: '28px', fontWeight:'bold' }"></el-statistic>
-      </el-card>
-   </el-col>
+  <el-col :xs="24" :sm="12" :md="6" class="salary-col">
+    <el-card style="text-align: center; border-radius: 10px;">
+      <el-statistic
+        title="員工最低薪資"
+        :value="SalaryStatistic.Min"
+        :value-style="{ fontSize: '28px', fontWeight: 'bold' }"
+      />
+    </el-card>
+  </el-col>
+
+  <!-- 員工平均薪資 -->
+  <el-col :xs="24" :sm="12" :md="6" class="salary-col">
+    <el-card style="text-align: center; border-radius: 10px;">
+      <el-statistic
+        title="員工平均薪資"
+        :value="SalaryStatistic.Avg"
+        :value-style="{ fontSize: '28px', fontWeight: 'bold' }"
+      />
+    </el-card>
+  </el-col>
+
+  <!-- 員工薪資總和 -->
+  <el-col :xs="24" :sm="12" :md="6" class="salary-col">
+    <el-card style="text-align: center; border-radius: 10px;">
+      <el-statistic
+        title="員工薪資總和"
+        :value="SalaryStatistic.Sum"
+        :value-style="{ fontSize: '28px', fontWeight: 'bold' }"
+      />
+    </el-card>
+  </el-col>
 </el-row>
 <el-card class="search-card">
   <el-form
@@ -532,5 +547,8 @@ const GetSalaryStatistics=async()=>{
   .search-card :deep(.el-card__body) {
     padding: 14px;
   }
+}
+.salary-col {
+  margin-bottom: 10px;
 }
 </style>
