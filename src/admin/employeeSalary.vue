@@ -1,4 +1,34 @@
 <template>
+<el-row style="margin-bottom: 10px;" :gutter="5">
+  <!-- 員工最高薪資 -->
+  <el-col :span="6">
+    <el-card style="text-align: center; border-radius: 10px;">
+      <el-statistic
+        title="員工最高薪資"
+        :value="SalaryStatistic.Max"
+        :value-style="{ fontSize: '28px', fontWeight: 'bold' }"
+      />
+    </el-card>
+  </el-col>
+  <!-- 員工最低薪資 -->
+   <el-col :span="6">
+      <el-card style="text-align: center;border-radius: 10px;">
+        <el-statistic title="員工最低薪資" :value="SalaryStatistic.Min" :value-style="{ fontSize: '28px', fontWeight:'bold' }"></el-statistic>
+      </el-card>
+   </el-col>
+    <!-- 員工平均薪資 -->
+   <el-col :span="6">
+      <el-card style="text-align: center;border-radius: 10px;">
+        <el-statistic title="員工平均薪資" :value="SalaryStatistic.Avg" :value-style="{ fontSize: '28px', fontWeight:'bold' }"></el-statistic>
+      </el-card>
+   </el-col>
+    <!-- 員工薪資總和 -->
+   <el-col :span="6">
+      <el-card style="text-align: center;border-radius: 10px;">
+        <el-statistic title="員工薪資總和" :value="SalaryStatistic.Sum" :value-style="{ fontSize: '28px', fontWeight:'bold' }"></el-statistic>
+      </el-card>
+   </el-col>
+</el-row>
 <el-card class="search-card">
   <el-form
     :model="SearchForm"
@@ -188,6 +218,8 @@ const SearchRules = {
     }
   ]
 }
+// 員工薪資統計物件
+const SalaryStatistic=reactive({});
 // 搜尋按鈕加載
 const SearchButtonLoading=ref(false );
 // 搜尋表單ref
@@ -290,8 +322,10 @@ const Page=ref(1);
 const SalaryTable=ref([]);
 // 表加載
 const TableLoading=ref(false);
+// 獲取薪資表前五筆
 const GETEmployeeSalaryTop5=async()=>{
     try{
+        GetSalaryStatistics();
         TableLoading.value=true;
         Page.value=1;
         const res=await axios.get("/EmployeeSalary/GETEmployeeSalaryTop5");
@@ -461,7 +495,22 @@ const SearchEmployeeSalary=async()=>{
     ElMessage.error(error.response.data.message);
   }
 }
-
+const GetSalaryStatistics=async()=>{
+  try
+  {
+    const res=await axios.get("/EmployeeSalary/GetSalaryStatistics");
+    if(res.data.message==="薪資統計成功"){
+      Object.assign(SalaryStatistic,res.data.Salary);
+      console.log(SalaryStatistic);
+    }
+  }catch(error)
+  {
+    if(AdminAuth(error))
+    {
+      return;
+    };
+    ElMessage.error(error.response.data.message);
+  }}
 </script>
 
 <style scoped>
