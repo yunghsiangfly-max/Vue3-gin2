@@ -74,6 +74,12 @@
     </template>
   </el-table-column>
 </el-table>
+<!-- 分頁組件 -->
+<el-row justify="center" style="margin-top: 15px;">
+  <el-col  :xs="24" :sm="12" :md="8" :lg="6" :xl="6">
+    <el-pagination background layout="prev, pager, next" :total="1000" v-model:current-page="page" @current-change="SelectEmployeeJoinSalaryPagination" />
+  </el-col>
+</el-row>
 <!-- 檢視視窗 -->
 <el-dialog v-model="SelectDialog" width="600px" title="員工資訊">
 <el-descriptions border :column="3">
@@ -97,7 +103,7 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
 import { AdminAuth } from '../AdminAuth';
-import { ElMessage } from 'element-plus';
+import { ElMessage} from 'element-plus';
 import axios from 'axios';
 onMounted(()=>{
     GETEmployeeJoinEmployeeSalaryTop10();
@@ -114,8 +120,10 @@ const SearchRules = {
     },
   ],
 };
+// 分頁頁碼
+const page=ref(1);
 // 搜尋表單
-const SearchForm=reactive({Name:[],Department:[],EmployeeID:[],MinSalary:null,MaxSalary:[],SalaryMonth:""});
+const SearchForm=reactive({Name:[],Department:[],EmployeeID:[],MinSalary:null,MaxSalary:null,SalaryMonth:""});
 // 搜尋表單ref
 const SearchFormRef=ref(null);
 // 檢視員工資料視窗開啟
@@ -137,7 +145,7 @@ const GETEmployeeJoinEmployeeSalaryTop10=async()=>{
         }
         TableLoading.value=false;
     }catch(error){
-        if(AdminAuth()){
+        if(AdminAuth(error)){
             return;
         }
         ElMessage.error(error.response.data.message);
@@ -170,15 +178,38 @@ const Search=async()=>{
     SearchButtonLoading.value=false;
     TableLoading.value=false;
    }catch(error){
-    if(AdminAuth()){
+    if(AdminAuth(error)){
         return;
     }
     ElMessage.error(error.response.data.message);
     SearchButtonLoading.value=false;
    }
 }
+// 重新整理搜尋表單跟Table
 const Remake=()=>{
     SearchFormRef.value.resetFields();
     GETEmployeeJoinEmployeeSalaryTop10();
+}
+// 分頁查詢
+const SelectEmployeeJoinSalaryPagination=async()=>{
+    try
+    {
+        TableLoading.value=true;
+        const res=await axios.get("/EmployeeJoinEmployeeSalary/Pagination",{params:{
+            page:page.value,
+        }});
+        if(res.data.message==="分頁查詢成功,但這頁暫無資料"){
+            EmployeeJoinSalaryTable.value=res.data.table;
+        }else if(res.data.message==="分頁查詢成功"){
+            EmployeeJoinSalaryTable.value=res.data.table;
+        }
+        TableLoading.value=false;
+
+    }catch(error){
+        if(AdminAuth(error)){
+            return;
+        }
+        ElMessage.error(error.response.data.message);
+    }
 }
 </script>
