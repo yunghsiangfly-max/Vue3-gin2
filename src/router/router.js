@@ -5,6 +5,7 @@ import AdminHome from "../admin/adminHome.vue";
 import Employee from "../admin/Employee.vue";
 import EmployeeSalary from "../admin/employeeSalary.vue";
 import EmployeejoinSalary from "../admin/EmployeejoinSalary.vue";
+import EmployeeSatistic from "../admin/EmployeeSatistic.vue";
 const router=createRouter({
     history:createWebHistory(),
     routes:[
@@ -38,6 +39,10 @@ const router=createRouter({
                 },{
                     path:"elployeejoinsalary",
                     component:EmployeejoinSalary,
+                },{
+                    // 員工圖表統計
+                    path:"EmployeeSatistic",
+                    component:EmployeeSatistic
                 }
             ]
         }

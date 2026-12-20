@@ -37,7 +37,7 @@
           router
           style="border-right: none"
         >
-         <el-sub-menu >
+         <el-sub-menu index="1">
         <template #title>
           員工總管
         </template>  
@@ -48,11 +48,17 @@
             <span>員工薪資管理</span>
           </el-menu-item>
          </el-sub-menu>
-         <el-sub-menu >
+         <el-sub-menu index="2">
           <template #title>
             連表查詢
           </template>
           <el-menu-item index="/AdminHome/elployeejoinsalary">員工左連接薪資</el-menu-item>
+         </el-sub-menu>
+         <el-sub-menu index="3">
+          <template #title>
+            圖表統計
+          </template>
+           <el-menu-item index="/AdminHome/EmployeeSatistic">統計圖表</el-menu-item>
          </el-sub-menu>
         </el-menu>
       </el-aside>
