@@ -55,7 +55,7 @@
           <template #title>
             連表查詢
           </template>
-          <el-menu-item index="/AdminHome/elployeejoinsalary">員工左連接薪資</el-menu-item>
+          <el-menu-item index="/AdminHome/EmployeejoinSalary">員工左連接薪資</el-menu-item>
          </el-sub-menu>
          <el-sub-menu index="3">
           <template #title>

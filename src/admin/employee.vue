@@ -369,7 +369,8 @@ const AddEmployee=async()=>{
         {
             return;
         }
-        ElMessage.error("新增員工資料發生錯誤");
+        ElMessage.error(error.response.data.message);
+        AddButtonLoading.value=false;
     }
 }
 // 重製表單
@@ -436,7 +437,8 @@ const UpdateEmployee=async()=>{
         {
             return;
         }
-        ElMessage.error("修改表單失敗");
+        ElMessage.error(error.response.data.message);
+        UpdateLoading.value=false;
     }
 }
 </script>
