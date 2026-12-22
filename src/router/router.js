@@ -6,6 +6,7 @@ import Employee from "../admin/Employee.vue";
 import EmployeeSalary from "../admin/employeeSalary.vue";
 import EmployeejoinSalary from "../admin/EmployeejoinSalary.vue";
 import EmployeeSatistic from "../admin/EmployeeSatistic.vue";
+import EmployeePosition from "../admin/EmployeePosition.vue";
 const router=createRouter({
     history:createWebHistory(),
     routes:[
@@ -29,20 +30,24 @@ const router=createRouter({
             children:[
                 {
                     // 員工資料表管理
-                    path:"employee",
+                    path:"Employee",
                     component:Employee
                 },
                 {
                     // 員工薪資表管理
-                    path:"salary",
+                    path:"Salary",
                     component:EmployeeSalary
                 },{
-                    path:"elployeejoinsalary",
+                    path:"EmployeejoinSalary",
                     component:EmployeejoinSalary,
                 },{
                     // 員工圖表統計
                     path:"EmployeeSatistic",
                     component:EmployeeSatistic
+                },{
+                    // 員工職位表
+                    path:"EmployeePoSition",
+                    component:EmployeePosition
                 }
             ]
         }

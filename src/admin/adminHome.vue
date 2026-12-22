@@ -47,6 +47,9 @@
            <el-menu-item index="/AdminHome/salary">       
             <span>員工薪資管理</span>
           </el-menu-item>
+          <el-menu-item index="/AdminHome/EmployeePosition">       
+            <span>員工職位表管理</span>
+          </el-menu-item>
          </el-sub-menu>
          <el-sub-menu index="2">
           <template #title>

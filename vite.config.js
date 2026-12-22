@@ -25,6 +25,10 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: true,
       },
+      "/EmployeePosition":{
+         target: 'http://localhost:8080',
+        changeOrigin: true,
+      }
     }
   }
 })
