@@ -47,21 +47,17 @@
 <!-- 存放員工表 -->
 <el-col :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
 <el-table border :data="EmployeeTable" v-loading="tableLoading">
-  <el-table-column label="索引" prop="ID"></el-table-column>
-  <el-table-column label="姓名" prop="Name"></el-table-column>
-  <el-table-column label="部門" prop="Department"></el-table-column>
-  <el-table-column label="入職日期" prop="HireDate"></el-table-column>
-  <el-table-column label="手機電話" prop="Phone"></el-table-column>
-  <el-table-column label="電子信箱" prop="Email"></el-table-column>
-  <el-table-column label="員工編號" prop="EmployeeID"></el-table-column>
+  <el-table-column label="索引" prop="ID" width="50"></el-table-column>
+  <el-table-column label="姓名" prop="Name"  width="120"></el-table-column>
+  <el-table-column label="部門" prop="Department"  width="120"></el-table-column>
+  <el-table-column label="入職日期" prop="HireDate"  width="160"></el-table-column>
+  <el-table-column label="手機電話" prop="Phone"  width="120"></el-table-column>
+  <el-table-column label="電子信箱" prop="Email"  width="160"></el-table-column>
+  <el-table-column label="員工編號" prop="EmployeeID"  width="120"> </el-table-column>
   <el-table-column label="操作" >
     <template #default="scope">
         <el-button type="primary" @click="GoUpdateDialog(scope.row)">修改</el-button>
         <el-button type="danger" @click="GoDelectDialog(scope.row.ID)">刪除</el-button>
-    </template>
-  </el-table-column>
-  <el-table-column label="查看">
-    <template #default="scope">
         <el-button @click="SelectUser(scope.row)" type="warning">查看</el-button>
     </template>
   </el-table-column>
