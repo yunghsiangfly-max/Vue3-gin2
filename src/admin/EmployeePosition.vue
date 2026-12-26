@@ -1,7 +1,54 @@
 <template>
 <!-- 之後存放搜尋表單 -->
 <el-card>
-
+<!-- 搜尋表單 -->
+<el-form
+  :model="SearchEmployeeForm"
+  :rules="SearchEmployeeRules"
+  ref="SearchEmployeeFormRef"
+  label-width="auto"
+>
+  <el-row :gutter="10">
+    <!-- 員工編號 -->
+    <el-col :xs="24" :sm="12" :md="12" :lg="6">
+      <el-form-item label="員工編號" prop="EmployeeID">
+        <el-input-tag
+          v-model="SearchEmployeeForm.EmployeeID"
+          placeholder="請輸入員工編號，按 Enter 新增"
+          clearable
+          style="width: 100%"
+        />
+      </el-form-item>
+    </el-col>
+    <!-- 員工職位 -->
+    <el-col :xs="24" :sm="12" :md="12" :lg="6">
+      <el-form-item label="員工職位" prop="Position">
+        <el-select
+         v-model="SearchEmployeeForm.Position" 
+          multiple
+          clearable
+          collapse-tags
+          collapse-tags-tooltip
+          placeholder="請選擇員工職位"
+          style="width: 100%"
+        >
+          <el-option
+            v-for="item in PositionOptions"
+            :key="item"
+            :label="item"
+            :value="item"
+          />
+        </el-select>
+      </el-form-item>
+    </el-col>
+    <!-- 搜尋按鈕 -->
+     <el-col :xs="24" :sm="12" :md="12" :lg="6">
+        <el-button type="success" @click="SelectEmployeePosition()" :loading="SearchButtonLoading">搜尋</el-button>
+        <el-button type="info" @click="Remake()">重製</el-button>
+        <el-button >新增</el-button>
+     </el-col>
+  </el-row>
+</el-form>
 </el-card>
 <el-row style="margin-top: 10px;">
 <el-col  :xs="24" :sm="24" :md="24" :lg="24" :xl="24">
@@ -12,6 +59,7 @@
    <el-table-column label="操作" width="400">
     <template #default="scope">
         <el-button @click="GoSearchRowDialog(scope.row)" type="success"> <el-icon><Search /></el-icon>查看</el-button>
+        <el-button @click="GoDelectDialog(scope.row.ID)" type="danger">刪除</el-button>
     </template>
    </el-table-column>
 </el-table>
@@ -22,14 +70,22 @@
  <el-pagination background layout="prev, pager, next" :total="1000" v-model:current-page="page" @current-change="GetEmployeePositionPagination()"/>
 </el-row>
 <!-- 檢視視窗 -->
-<el-dialog title="檢視員工職位表" width="500px" v-model="SearchDialog" >
+<el-dialog title="檢視員工職位表" width="500px" v-model="SelectDialog" >
 <el-descriptions border :column="3">
-  <el-descriptions-item label="索引">{{SearchForm.ID}}</el-descriptions-item>
-  <el-descriptions-item label="員工編號">{{SearchForm.EmployeeID}}</el-descriptions-item>
-  <el-descriptions-item label="職位表">{{SearchForm.Position}}</el-descriptions-item>
+  <el-descriptions-item label="索引">{{SelectForm.ID}}</el-descriptions-item>
+  <el-descriptions-item label="員工編號">{{SelectForm.EmployeeID}}</el-descriptions-item>
+  <el-descriptions-item label="職位表">{{SelectForm.Position}}</el-descriptions-item>
 </el-descriptions>
 <template #footer>
-<el-button @click.prevent="SearchDialog=false" type="primary">關閉</el-button>
+<el-button @click.prevent="SelectDialog=false" type="primary">關閉</el-button>
+</template>
+</el-dialog>
+<!-- 刪除視窗開啟 -->
+<el-dialog v-model="DelectDialog" title="刪除職位" width="400px">
+<p>是否要刪除該筆員工職位資料?</p>
+<template #footer>
+<el-button type="danger" :loading="DeleteButtonaLoading" @click="DelectEmployeePosition()">刪除</el-button>
+<el-button type="primary" @click.prevent="DelectDialog=false">取消</el-button>
 </template>
 </el-dialog>
 </template>
@@ -41,10 +97,49 @@ import axios from 'axios';
 onMounted(() => {
     GetEmployeePositionTop5();
 })
+// 搜尋按鈕加載
+const SearchButtonLoading=ref(false);
+// 取得表單元件
+const SearchEmployeeFormRef = ref(null)
+// 員工職位選項：相同職位只保留一個
+const PositionOptions = [
+  "全端工程師",
+  "財務專員",
+  "業務代表",
+  "會計專員",
+  "行銷企劃專員",
+  "人資專員",
+  "行政專員",
+  "總務主任",
+  "管理部經理",
+]
+// 員工職位表單
+const SearchEmployeeForm = reactive({
+  EmployeeID: [], // 員工編號，多選
+  Position: [],   // 職位
+})
+// 表單驗證規則
+const SearchEmployeeRules = reactive({
+  EmployeeID: [
+    {
+      type: "array",
+      required: true,
+      min: 1,
+      message: "請至少選擇一個員工編號",
+      trigger: "change",
+    },
+  ],
+})
+// 刪除加載
+const DeleteButtonaLoading=ref(false);
+// 刪除編號索引
+const DelectID=ref(0);
+// 刪除視窗
+const DelectDialog=ref(false);
 // 檢視表單
-const SearchForm=reactive({});
+const SelectForm=reactive({});
 // 檢視彈窗
-const SearchDialog=ref(false);
+const SelectDialog=ref(false);
 // 分頁頁碼
 const page=ref(1);
 // 表加載
@@ -55,6 +150,7 @@ const PositionTable=ref([]);
 const GetEmployeePositionTop5=async()=>{
     try{
         TableLoading.value=true;
+        page.value=1;
         const res=await axios.get("/EmployeePosition/GetEmployeePositionTop5");
         if(res.data.message==="獲取員工職位表前五筆成功"){
             PositionTable.value=res.data.table;
@@ -88,8 +184,74 @@ const GetEmployeePositionPagination=async()=>{
 }
 // 開啟檢視視窗
 const GoSearchRowDialog=(Row)=>{
-    Object.assign(SearchForm,Row);
-    console.log(SearchForm);
-    SearchDialog.value=true;
+    Object.assign(SelectForm,Row);
+    console.log(SelectForm);
+    SelectDialog.value=true;
+}
+// 開啟刪除視窗
+const GoDelectDialog=(ID)=>{
+    DelectID.value=ID;
+    DelectDialog.value=true;
+    console.log(DelectID.value);
+}
+// 刪除職位表資料
+const DelectEmployeePosition=async()=>{
+    try
+    {
+        DeleteButtonaLoading.value=true;
+        const res = await axios.post("/EmployeePosition/DelectEmployeePosition", {}, {
+        params: {
+            ID: DelectID.value
+        }});
+        if(res.data.message==="刪除員工資料表成功"){
+            ElMessage.success(res.data.message);
+            GetEmployeePositionTop5();
+        }
+        DelectDialog.value=false;
+        DeleteButtonaLoading.value=false;
+    }catch(error)
+    {
+        if(AdminAuth(error)){
+            return;
+        }
+        ElMessage.error(error.response.data.message);
+    }
+}
+// 條件查詢
+const SelectEmployeePosition=async()=>{
+    try{
+        await SearchEmployeeFormRef.value.validate();
+    }catch{
+        return;
+    }
+    try{
+        TableLoading.value=true;
+        SearchButtonLoading.value=true;
+        const res=await axios.post("/EmployeePosition/SelectEmployeePosition",SearchEmployeeForm);
+        if(res.data.message==="搜尋不到符合條件的資料")
+        {
+            ElMessage(res.data.message);
+            PositionTable.value=res.data.table;
+        }else if(res.data.message==="條件查詢成功")
+        {
+            ElMessage.success(res.data.message);
+            PositionTable.value=res.data.table;
+        }
+        TableLoading.value=false;
+        SearchButtonLoading.value=false;
+    }catch(error){
+        if(AdminAuth(error)){
+            return;
+        }
+        ElMessage.error(error.response.data.message);
+        TableLoading.value=false;
+        SearchButtonLoading.value=false;
+    }
+}
+// 重製
+const Remake=async()=>{
+    await SearchEmployeeFormRef.value.resetFields();
+    GetEmployeePositionTop5();
+    ElMessage.success("重製表單以及表格成功");
 }
 </script>
