@@ -389,7 +389,7 @@ const DelectSalary=async()=>{
     if(res.data.message==="刪除索引出問題"){
         ElMessage.warning(res.data.message);
     }else if(res.data.message==="刪除員工薪資表成功"){
-        ElMessage.warning(res.data.message);
+        ElMessage.success(res.data.message);
         GETEmployeeSalaryTop5();
     }
     DelectLoading.value=false;

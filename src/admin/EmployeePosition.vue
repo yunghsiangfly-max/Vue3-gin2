@@ -45,7 +45,7 @@
      <el-col :xs="24" :sm="12" :md="12" :lg="6">
         <el-button type="success" @click="SelectEmployeePosition()" :loading="SearchButtonLoading">搜尋</el-button>
         <el-button type="info" @click="Remake()">重製</el-button>
-        <el-button >新增</el-button>
+        <el-button @click="AddDialog = true" type="primary">新增</el-button>
      </el-col>
   </el-row>
 </el-form>
@@ -88,6 +88,60 @@
 <el-button type="primary" @click.prevent="DelectDialog=false">取消</el-button>
 </template>
 </el-dialog>
+<!-- 新增視窗 -->
+<el-dialog
+  v-model="AddDialog"
+  title="新增員工職位"
+  width="500"
+  @closed="AddFormref?.resetFields()"
+>
+  <el-form
+    ref="AddFormref"
+    :model="AddForm"
+    :rules="AddRules"
+    label-width="100px"
+  >
+    <!-- 員工編號 -->
+    <el-form-item label="員工編號" prop="EmployeeID">
+      <el-input
+        v-model="AddForm.EmployeeID"
+        placeholder="請輸入員工編號"
+        clearable
+      />
+    </el-form-item>
+
+    <!-- 員工職位 -->
+    <el-form-item label="員工職位" prop="Position">
+      <el-select
+        v-model="AddForm.Position"
+        placeholder="請選擇員工職位"
+        clearable
+        style="width: 100%"
+      >
+        <el-option
+          v-for="item in PositionOptions"
+          :key="item"
+          :label="item"
+          :value="item"
+        />
+      </el-select>
+    </el-form-item>
+  </el-form>
+
+  <template #footer>
+    <el-button @click="AddDialog = false">
+      取消
+    </el-button>
+
+    <el-button
+      type="primary"
+      :loading="AddLoading"
+      @click="AddEmployeePosition"
+    >
+      新增
+    </el-button>
+  </template>
+</el-dialog>
 </template>
 <script setup>
 import { ElMessage } from 'element-plus';
@@ -97,6 +151,37 @@ import axios from 'axios';
 onMounted(() => {
     GetEmployeePositionTop5();
 })
+// 新增視窗
+const AddDialog=ref(false);
+// 新增表單ref
+const AddFormref=ref(null);
+// 防止重複點擊新增
+const AddLoading = ref(false);
+// 新增表單驗證規則
+const AddRules = {
+  EmployeeID: [
+    {
+      required: true,
+      message: "請輸入員工編號",
+      trigger: "blur",
+    },
+    {
+      whitespace: true,
+      message: "員工編號不能只輸入空白",
+      trigger: "blur",
+    },
+  ],
+
+  Position: [
+    {
+      required: true,
+      message: "請選擇員工職位",
+      trigger: "change",
+    },
+  ],
+};
+// 新增表單
+const AddForm=reactive({EmployeeID:"",Position:""});
 // 搜尋按鈕加載
 const SearchButtonLoading=ref(false);
 // 取得表單元件
@@ -176,7 +261,7 @@ const GetEmployeePositionPagination=async()=>{
         }
         TableLoading.value=false;
     }catch(error){
-        if(AdminAuth()){
+        if(AdminAuth(error)){
             return;
         }
         ElMessage.error(error.response.data.message);
@@ -253,5 +338,29 @@ const Remake=async()=>{
     await SearchEmployeeFormRef.value.resetFields();
     GetEmployeePositionTop5();
     ElMessage.success("重製表單以及表格成功");
+}
+// 新增員工職位一筆資料
+const AddEmployeePosition=async()=>{
+    try{
+        await AddFormref.value.validate();
+    }catch{
+        return;
+    }
+    try{
+        AddLoading.value=true;
+        const res=await axios.post("/EmployeePosition/AddEmployeePosition",AddForm);
+        if(res.data.message==="新增成功"){
+            ElMessage.success(res.data.message);
+            GetEmployeePositionTop5();
+        }
+    }catch(error){
+        if(AdminAuth(error)){
+            return;
+        };
+        ElMessage.error(error.response.data.message);
+    }finally{
+        AddLoading.value=false;
+        AddDialog.value=false;
+    }
 }
 </script>
