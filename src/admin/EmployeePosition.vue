@@ -60,6 +60,7 @@
     <template #default="scope">
         <el-button @click="GoSearchRowDialog(scope.row)" type="success"> <el-icon><Search /></el-icon>查看</el-button>
         <el-button @click="GoDelectDialog(scope.row.ID)" type="danger">刪除</el-button>
+        <el-button @click="GoUpdateDialog(scope.row)">修改</el-button>
     </template>
    </el-table-column>
 </el-table>
@@ -98,7 +99,7 @@
   <el-form
     ref="AddFormref"
     :model="AddForm"
-    :rules="AddRules"
+    :rules="PositionRules"
     label-width="100px"
   >
     <!-- 員工編號 -->
@@ -142,6 +143,23 @@
     </el-button>
   </template>
 </el-dialog>
+<!-- 修改彈窗 -->
+<el-dialog title="修改員工職位表資料" v-model="UpdateDialog" width="400px">
+<el-form :model="UpdateForm" :rules="PositionRules" ref="UpdateFormref">
+<el-form-item prop="EmployeeID" label="編號:">
+  <el-input v-model="UpdateForm.EmployeeID" placeholder="請輸入員工編號"></el-input>
+</el-form-item>
+<el-form-item prop="Position" label="部門:">
+  <el-select v-model="UpdateForm.Position" placeholder="請選擇部門:">
+    <el-option v-for="item in PositionOptions" :label="item" :value="item" :key="item"></el-option>
+  </el-select>
+</el-form-item>
+</el-form>
+<template #footer>
+<el-button @click="UpdateEmployeePosition()" type="primary" :loading="UpdateButtonLoading">修改</el-button>
+<el-button @click.prevent="UpdateDialog=false" type="success">取消</el-button>
+</template>
+</el-dialog>
 </template>
 <script setup>
 import { ElMessage } from 'element-plus';
@@ -151,6 +169,14 @@ import axios from 'axios';
 onMounted(() => {
     GetEmployeePositionTop5();
 })
+// 修改按鈕加載
+const UpdateButtonLoading=ref(false);
+// 修改表單ref
+const UpdateFormref=ref(null);
+// 修改表單
+const UpdateForm=ref({ID:0,EmployeeID:"",Position:""});
+// 修改視窗
+const UpdateDialog=ref(false);
 // 新增視窗
 const AddDialog=ref(false);
 // 新增表單ref
@@ -158,7 +184,7 @@ const AddFormref=ref(null);
 // 防止重複點擊新增
 const AddLoading = ref(false);
 // 新增表單驗證規則
-const AddRules = {
+const PositionRules = {
   EmployeeID: [
     {
       required: true,
@@ -197,6 +223,9 @@ const PositionOptions = [
   "行政專員",
   "總務主任",
   "管理部經理",
+  "前端工程師",
+  "後端工程師",
+  "資料庫管理師",
 ]
 // 員工職位表單
 const SearchEmployeeForm = reactive({
@@ -362,5 +391,37 @@ const AddEmployeePosition=async()=>{
         AddLoading.value=false;
         AddDialog.value=false;
     }
+}
+// 開啟修改表單
+const GoUpdateDialog=(Row)=>{
+  Object.assign(UpdateForm.value,Row);
+  console.log(UpdateForm);
+  UpdateDialog.value=true;
+}
+// 確認修改員工資料
+const UpdateEmployeePosition=async()=>{
+  try
+  {
+    await UpdateFormref.value.validate();
+  }catch{
+    return;
+  }
+  try
+  {
+    UpdateButtonLoading.value=true;
+    const res=await axios.post("/EmployeePosition/UpdateEmployeePosition",UpdateForm.value);
+    if(res.data.message==="員工職位表修改成功"){
+      ElMessage.success(res.data.message);
+      GetEmployeePositionTop5();
+    }
+  }catch(error){
+     if(AdminAuth(error)){
+            return;
+      };
+    ElMessage.error(error.response.data.message);
+  }finally{
+    UpdateDialog.value=false;
+    UpdateButtonLoading.value=false;
+  }
 }
 </script>
